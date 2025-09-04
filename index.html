@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f9a8d4" />
+
+  <!-- PWA / iOS pełny ekran -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="image.png">
+
+  <title>Saperek 💗</title>
+
+  <style>
+    :root {
+      /* Słodka paleta */
+      --bg: #fff0f6;
+      --bg-accent: #ffe4ef;
+      --panel: #ffd6e7;
+      --border: #f9a8d4;
+      --tile: #ffc1dc;
+      --tile-rev: #fff7fb;
+      --accent: #ec4899;
+      --accent-2: #f472b6;
+      --danger: #fb7185;
+      --text: #6b1252;
+      --text-soft: #8b3a6d;
+
+      --cols: 9;
+      --rows: 9;
+      --tile-size: 33.75px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --shadow: 0 10px 30px rgba(236, 72, 153, .18);
+      --shadow-2: 0 16px 40px rgba(244, 114, 182, .22);
+
+      /* ⬇️ NOWE: bezpieczne wcięcia dla notcha/home indicator */
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      color: var(--text);
+      font-family: ui-rounded, system-ui, -apple-system, "SF Pro Rounded", "Segoe UI", Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      -webkit-tap-highlight-color: transparent;
+      background:
+        radial-gradient(1200px 800px at 80% -10%, #ffd1e3 0%, transparent 60%),
+        radial-gradient(900px 600px at -10% 10%, #ffe6f1 0%, transparent 55%),
+        var(--bg);
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+    }
+
+    body { display: grid; grid-template-rows: auto 1fr auto; }
+
+    header, footer {
+      padding: 12px 14px;
+      background: linear-gradient(180deg, var(--bg-accent), var(--panel));
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    /* ⬇️ NOWE: odsunięcie paska od górnej belki iOS */
+    header {
+      padding-top: calc(12px + var(--safe-top));
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      border-bottom: none;
+      font-size: 12px;
+      opacity: .9;
+      text-align: center;
+      /* ⬇️ NOWE: nie wpada pod home indicator */
+      padding-bottom: calc(12px + var(--safe-bottom));
+    }
+
+    main {
+      padding: 12px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .bar {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--bg-accent);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
+    }
+    .bar .spacer { flex: 1; }
+
+    button, select {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      font: inherit;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    select { background-image: linear-gradient(180deg, #fff, #ffeaf3); }
+    button {
+      background-image: linear-gradient(180deg, #fff, #ffeaf3);
+      transition: transform .08s ease, box-shadow .2s ease;
+    }
+    button:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
+    button:active { transform: translateY(0); }
+
+    #msg { font-weight: 800; color: var(--text-soft); }
+    #msg.win { color: var(--accent); }
+    #msg.lose { color: var(--danger); }
+
+    /* GRID — stałe kafelki */
+    #grid {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+
+      display: grid;
+      justify-content: center;
+      margin: 0 auto;
+      gap: 6px;
+
+      grid-template-columns: repeat(var(--cols), var(--tile-size));
+      grid-template-rows: repeat(var(--rows), var(--tile-size));
+    }
+
+    .tile {
+      width: var(--tile-size);
+      height: var(--tile-size);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: grid; place-items: center;
+      font-weight: 900; font-size: 18px;
+      background: linear-gradient(180deg, var(--tile), #ffb3d4);
+      cursor: pointer;
+      position: relative;
+      color: #6b0f4a;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 0 4px 18px rgba(249, 168, 212, .25);
+    }
+    .tile.revealed {
+      background: linear-gradient(180deg, var(--tile-rev), #ffe9f4);
+      border-color: #fbcfe8;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,.9), 0 2px 10px rgba(249, 168, 212, .18);
+    }
+    .tile.flag::after { content: "💗"; font-size: 1.1em; line-height: 1; }
+    .tile.mine::after { content: "💥"; font-size: 1.1em; line-height: 1; }
+
+    .n1 { color: #ec4899; }
+    .n2 { color: #f472b6; }
+    .n3 { color: #fb7185; }
+    .n4 { color: #a78bfa; }
+    .n5 { color: #f59e0b; }
+    .n6 { color: #22d3ee; }
+    .n7 { color: #7c3aed; }
+    .n8 { color: #9f1239; }
+
+    .hint { text-align: center; opacity: .9; font-size: 13px; color: var(--text-soft); }
+
+    /* === MONITY + PŁÓTNO ANIMACJI === */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      display: none;
+      align-items: center; justify-content: center;
+      background: rgba(255, 192, 203, .35);
+      z-index: 60;
+      animation: fadeIn .2s ease-out both;
+      backdrop-filter: blur(4px);
+      /* ⬇️ NOWE: bezpieczne strefy w trybie full screen */
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal {
+      position: relative;
+      width: min(92vw, 560px);
+      background: linear-gradient(180deg, #fff, #ffe7f1);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 18px 22px;
+      box-shadow: var(--shadow-2);
+      text-align: center;
+    }
+    .modal h2 {
+      margin: 0 0 8px 0;
+      font-size: 22px;
+      color: var(--accent);
+      text-shadow: 0 1px 0 #fff;
+    }
+    .modal p {
+      margin: 0 0 16px 0;
+      line-height: 1.6;
+      color: var(--text);
+      font-weight: 700;
+    }
+    .modal .cta {
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 16px;
+      background: linear-gradient(180deg, #ffb7d9, #ff8fc2);
+      color: #5b083f;
+      font-weight: 900;
+      letter-spacing: .2px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .modal .cta:hover { box-shadow: var(--shadow-2); transform: translateY(-1px); }
+    .modal .cta:active { transform: translateY(0); }
+
+    #fw-canvas {
+      position: fixed; inset: 0; z-index: 55; pointer-events: none;
+    }
+
+    @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div><strong>🎀 Saperek</strong></div>
+    <div id="msg" aria-live="polite"></div>
+    <div class="spacer"></div>
+    <button id="reset" title="Nowa gra">🔄</button>
+  </header>
+
+  <main>
+    <div class="bar" role="group" aria-label="Panel gry">
+      <div>⏱️ <span id="time">0</span>s</div>
+      <div>·</div>
+      <div>💗 <span id="flags">10</span></div>
+      <div class="spacer"></div>
+      <label>Poziom:
+        <select id="difficulty">
+          <option value="easy">Łatwy 9×9×10</option>
+          <option value="medium">Średni 16×16×40</option>
+          <option value="hard">Trudny 50×50×500</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="grid" aria-label="Plansza"></div>
+    <div class="hint">Stuknij — odkryj. Przytrzymaj ~0,35s — 💗 flaga. Prawy klik też działa.</div>
+  </main>
+
+  <footer>
+    Kocham Cię najmocniej na świecie! 😘😍🥰❤️💖💘.
+  </footer>
+
+  <!-- PŁÓTNO NA SERDUSZKA/FAJERWERKI -->
+  <canvas id="fw-canvas" width="0" height="0" aria-hidden="true"></canvas>
+
+  <!-- MONIT WYGRANEJ -->
+  <div class="modal-backdrop" id="winModal">
+    <div class="modal" role="dialog" aria-labelledby="winTitle" aria-modal="true">
+      <h2 id="winTitle">🌸 Wygrana!</h2>
+      <p>Brawo Księżniczko! Udało Ci się! Jestem dumny! 😘😍🥰❤️💖💘</p>
+      <button id="playAgain" class="cta">Zagraj ponownie</button>
+    </div>
+  </div>
+
+  <!-- MONIT PRZEGRANEJ -->
+  <div class="modal-backdrop" id="loseModal">
+    <div class="modal" role="dialog" aria-labelledby="loseTitle" aria-modal="true">
+      <h2 id="loseTitle">💔 Przegrana</h2>
+      <p>Nic się nie stało, Niunia! Wiem, że się starałaś! Może spróbuj jeszcze raz? 😘🥰💕❤️💖</p>
+      <button id="playAgainLose" class="cta">Zagraj jeszcze raz</button>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(console.error);
+      });
+    }
+    window.addEventListener('contextmenu', e => e.preventDefault(), { capture: true });
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
